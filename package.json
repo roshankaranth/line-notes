@@ -1,0 +1,68 @@
+{
+  "name": "line-notes",
+  "displayName": "Line Notes",
+  "description": "Private notes on code lines and diffs, answered by Claude Code. Everything stays on this Mac.",
+  "version": "0.1.0",
+  "publisher": "roshankaranth",
+  "private": true,
+  "license": "UNLICENSED",
+  "repository": { "type": "git", "url": "git+ssh://git@github.com/roshankaranth/line-notes.git" },
+  "engines": { "vscode": "^1.100.0" },
+  "main": "./src/extension.js",
+  "activationEvents": ["onStartupFinished"],
+  "extensionDependencies": ["vscode.git"],
+  "capabilities": { "untrustedWorkspaces": { "supported": false, "description": "It runs git in the open folder." } },
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "test:vscode": "node test/vscode/run.js",
+    "package": "npx --yes @vscode/vsce@3 package --no-dependencies --allow-missing-repository --out line-notes.vsix"
+  },
+  "contributes": {
+    "commands": [
+      { "command": "lineNotes.add", "title": "Add Note", "category": "Line Notes", "enablement": "!commentIsEmpty" },
+      { "command": "lineNotes.reply", "title": "Reply", "category": "Line Notes", "enablement": "!commentIsEmpty" },
+      { "command": "lineNotes.resolve", "title": "Resolve", "category": "Line Notes", "icon": "$(check)" },
+      { "command": "lineNotes.refresh", "title": "Refresh", "category": "Line Notes", "icon": "$(refresh)" },
+      { "command": "lineNotes.openAll", "title": "Open All Changes", "category": "Line Notes", "icon": "$(diff-multiple)" },
+      { "command": "lineNotes.openFile", "title": "Open File", "category": "Line Notes", "icon": "$(go-to-file)" }
+    ],
+    "views": {
+      "scm": [{ "id": "lineNotes.changes", "name": "Changed since staging", "contextualTitle": "Line Notes" }]
+    },
+    "viewsWelcome": [
+      { "view": "lineNotes.changes", "contents": "Nothing has changed since this branch left staging." }
+    ],
+    "menus": {
+      "comments/commentThread/context": [
+        { "command": "lineNotes.add", "group": "inline", "when": "commentController == line-notes && commentThreadIsEmpty" },
+        { "command": "lineNotes.reply", "group": "inline", "when": "commentController == line-notes && !commentThreadIsEmpty" }
+      ],
+      "comments/commentThread/title": [
+        { "command": "lineNotes.resolve", "group": "navigation", "when": "commentController == line-notes && !commentThreadIsEmpty" }
+      ],
+      "view/title": [
+        { "command": "lineNotes.openAll", "group": "navigation@1", "when": "view == lineNotes.changes" },
+        { "command": "lineNotes.refresh", "group": "navigation@2", "when": "view == lineNotes.changes" }
+      ],
+      "view/item/context": [
+        { "command": "lineNotes.openFile", "group": "inline", "when": "view == lineNotes.changes && viewItem == file" }
+      ],
+      "commandPalette": [
+        { "command": "lineNotes.add", "when": "false" },
+        { "command": "lineNotes.reply", "when": "false" },
+        { "command": "lineNotes.resolve", "when": "false" },
+        { "command": "lineNotes.openFile", "when": "false" }
+      ]
+    },
+    "configuration": {
+      "title": "Line Notes",
+      "properties": {
+        "lineNotes.baseBranch": {
+          "type": "string",
+          "default": "",
+          "description": "Branch to compare with. Empty uses origin/staging, or the repository's default branch when there is no staging."
+        }
+      }
+    }
+  }
+}
