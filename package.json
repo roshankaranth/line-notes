@@ -2,7 +2,7 @@
   "name": "line-notes",
   "displayName": "Line Notes",
   "description": "Private notes on code lines and diffs, answered by Claude Code. Everything stays on this Mac.",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "publisher": "roshankaranth",
   "private": true,
   "license": "UNLICENSED",
@@ -22,6 +22,7 @@
       { "command": "lineNotes.add", "title": "Add Note", "category": "Line Notes", "enablement": "!commentIsEmpty" },
       { "command": "lineNotes.reply", "title": "Reply", "category": "Line Notes", "enablement": "!commentIsEmpty" },
       { "command": "lineNotes.resolve", "title": "Resolve", "category": "Line Notes", "icon": "$(check)" },
+      { "command": "lineNotes.ask", "title": "Ask Claude", "category": "Line Notes", "icon": "$(send)" },
       { "command": "lineNotes.refresh", "title": "Refresh", "category": "Line Notes", "icon": "$(refresh)" },
       { "command": "lineNotes.openAll", "title": "Open All Changes", "category": "Line Notes", "icon": "$(diff-multiple)" },
       { "command": "lineNotes.openFile", "title": "Open File", "category": "Line Notes", "icon": "$(go-to-file)" }
@@ -38,11 +39,13 @@
         { "command": "lineNotes.reply", "group": "inline", "when": "commentController == line-notes && !commentThreadIsEmpty" }
       ],
       "comments/commentThread/title": [
-        { "command": "lineNotes.resolve", "group": "navigation", "when": "commentController == line-notes && !commentThreadIsEmpty" }
+        { "command": "lineNotes.ask", "group": "navigation@1", "when": "commentController == line-notes && !commentThreadIsEmpty" },
+        { "command": "lineNotes.resolve", "group": "navigation@2", "when": "commentController == line-notes && !commentThreadIsEmpty" }
       ],
       "view/title": [
-        { "command": "lineNotes.openAll", "group": "navigation@1", "when": "view == lineNotes.changes" },
-        { "command": "lineNotes.refresh", "group": "navigation@2", "when": "view == lineNotes.changes" }
+        { "command": "lineNotes.ask", "group": "navigation@1", "when": "view == lineNotes.changes" },
+        { "command": "lineNotes.openAll", "group": "navigation@2", "when": "view == lineNotes.changes" },
+        { "command": "lineNotes.refresh", "group": "navigation@3", "when": "view == lineNotes.changes" }
       ],
       "view/item/context": [
         { "command": "lineNotes.openFile", "group": "inline", "when": "view == lineNotes.changes && viewItem == file" }

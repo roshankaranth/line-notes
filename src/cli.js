@@ -5,11 +5,15 @@
 //   cli.js list [folder]     notes waiting for an answer, in every checkout
 //   cli.js list --all        answered notes as well
 //   cli.js reply <id>        saves the answer given on standard input
+//   cli.js watch <folder>    waits for the Ask Claude button, then lists
+//   cli.js watch <folder> --again   the same, without restarting the two hours
+//   cli.js stop <folder>     ends a watch
 
 const fs = require('node:fs');
 const path = require('node:path');
 const store = require('./store');
 const { contentAt, rootOf } = require('./git');
+const watching = require('./watch');
 
 const CONTEXT = 3;
 const waiting = (note) => note.messages.at(-1).by === 'roshan';
@@ -66,10 +70,18 @@ function reply(id) {
   console.log(`Answered ${id}.`);
 }
 
+async function watch([folder, again]) {
+  const root = await rootOf(folder);
+  if ((await watching.watch(root, again === '--again')) === 'asked') return list([root]);
+  console.log('STOPPED: nobody pressed Ask Claude for two hours. Do not start watching again unless Roshan asks.');
+}
+
 async function main([command, ...args]) {
   if (command === 'list') return list(args);
   if (command === 'reply' && args[0]) return reply(args[0]);
-  throw new Error('usage: cli.js list [folder] [--all] | reply <id> < answer');
+  if (command === 'watch' && args[0]) return watch(args);
+  if (command === 'stop' && args[0]) return watching.stop(await rootOf(args[0]));
+  throw new Error('usage: cli.js list [folder] [--all] | reply <id> < answer | watch <folder> [--again] | stop <folder>');
 }
 
 main(process.argv.slice(2)).catch((error) => {

@@ -5,6 +5,9 @@ A small VS Code extension for reviewing code with Claude Code.
 - **Notes on lines.** Click **+** beside a line, in a file or on either side of a
   diff. Say "read my notes" to Claude, and the answer appears in the same
   thread. It stays until you press **Resolve**.
+- **Ask Claude.** Say "watch my notes" in a session once. After that, this button
+  sends it every waiting note. The session stops watching after two hours without
+  a click, and waiting uses no tokens.
 - **Changed since staging.** A list in Source Control of everything the pull
   request would show, committed or not, in git's colours. Click a file for its full diff, or open
   them all together.
@@ -18,6 +21,7 @@ network requests and has no dependencies.
 | `src/extension.js` | Shows the notes in VS Code |
 | `src/changes.js` | The "Changed since staging" list |
 | `src/store.js` | Reads and writes the notes |
+| `src/watch.js` | Lets the button wake a waiting session |
 | `src/git.js` | Works out what changed |
 | `src/cli.js` | The commands Claude runs |
 | `skill/SKILL.md` | Claude's instructions, linked from `~/.claude/skills/notes` |

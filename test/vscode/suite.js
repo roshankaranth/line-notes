@@ -1,5 +1,5 @@
 const assert = require('node:assert/strict');
-const { execFileSync } = require('node:child_process');
+const { execFileSync, spawn } = require('node:child_process');
 const fs = require('node:fs');
 const path = require('node:path');
 const vscode = require('vscode');
@@ -86,6 +86,23 @@ const tests = {
     await run('lineNotes.resolve', thread);
     assert.equal(store.open(root).some(({ id }) => id === note.id), false);
     assert.equal(notes.threads.has(note.id), false);
+  },
+  async 'Ask Claude says when nobody is watching, and wakes a session that is'() {
+    assert.equal(await run('lineNotes.ask'), 'nobody');
+    for (const { id } of store.open(root)) store.reply(root, id, 'claude', 'done');
+    assert.equal(await run('lineNotes.ask'), 'nothing');
+    const session = spawn('node', [CLI, 'watch', root]);
+    let heard = '';
+    session.stdout.on('data', (data) => (heard += data));
+    const ended = new Promise((done) => session.on('close', done));
+    await sleep(700);
+    store.reply(root, store.open(root)[0].id, 'roshan', 'one more thing');
+    await sleep(700);
+    assert.equal(heard, '');
+    assert.equal(await run('lineNotes.ask'), 'sent');
+    await ended;
+    assert.match(heard, /Roshan: one more thing/);
+    assert.equal(await run('lineNotes.ask'), 'next');
   },
   async 'a note follows its line when code is added above it'({ notes }) {
     const file = path.join(root, 'src/edited.ts');

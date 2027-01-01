@@ -4,6 +4,7 @@ const vscode = require('vscode');
 const store = require('./store');
 const { contentAt, rootOf } = require('./git');
 const { ChangesView, SCHEME } = require('./changes');
+const { ask } = require('./watch');
 
 const foldersSeen = new Map();
 
@@ -79,6 +80,20 @@ class Notes {
     store.resolve(entry.root, id);
     this.threads.delete(id);
     thread.dispose();
+  }
+
+  // Sends every waiting note in the checkout, so Claude reads them as a set.
+  ask(root) {
+    const { result, count } = ask(root);
+    const notes = count === 1 ? '1 note' : `${count} notes`;
+    const messages = {
+      sent: `Sent ${notes} to Claude.`,
+      next: `Claude is still answering. It will read ${notes} next.`,
+      nothing: 'No notes are waiting for an answer.',
+    };
+    if (messages[result]) vscode.window.setStatusBarMessage(`$(comment) ${messages[result]}`, 6000);
+    else vscode.window.showWarningMessage(`No Claude session is watching this folder. Your ${notes} are saved: say "watch my notes" in a session.`);
+    return result;
   }
 
   find(thread) {
@@ -181,6 +196,12 @@ async function activate(context) {
     command('add', (input) => notes.add(input)),
     command('reply', (input) => notes.reply(input)),
     command('resolve', (thread) => notes.resolve(thread)),
+    command('ask', async (thread) => {
+      const entry = thread?.comments && notes.find(thread)?.[1];
+      if (!entry && !changes.root) await changes.load();
+      const root = entry?.root ?? changes.root;
+      return root && notes.ask(root);
+    }),
     command('refresh', () => changes.refresh()),
     command('openAll', () => changes.openAll()),
     command('openFile', (item) => changes.openFile(item)),
