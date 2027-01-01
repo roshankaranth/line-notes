@@ -39,6 +39,12 @@ const tests = {
     await changes.load();
     assert.deepEqual(changes.files.map(({ status, file }) => `${status} ${file}`), ['D gone/deleted.ts', 'A src/added.ts', 'M src/edited.ts']);
   },
+  async 'rows carry their status, and keep their file name for the icon'({ changes }) {
+    const rows = changes.files.map((entry) => changes.getTreeItem({ entry }).resourceUri);
+    assert.deepEqual(rows.map((uri) => [uri.scheme, uri.query, path.basename(uri.path)]), [
+      ['line-notes-row', 'D', 'deleted.ts'], ['line-notes-row', 'A', 'added.ts'], ['line-notes-row', 'M', 'edited.ts'],
+    ]);
+  },
   async 'a typed note is saved on the new side of our diff'({ changes }) {
     const item = changes.getTreeItem({ entry: changes.files[2] });
     await run(item.command.command, ...item.command.arguments);

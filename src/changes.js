@@ -8,6 +8,13 @@ const { changedSince, toTree } = require('./git');
 const SCHEME = 'line-notes-base';
 const STATUS = { A: 'new', D: 'deleted', R: 'renamed', C: 'copied', M: '', T: 'type changed' };
 
+// The theme's own git colours, so the list matches VS Code's Changes list.
+const COLOURS = { A: 'added', D: 'deleted', R: 'modified', C: 'added', M: 'modified', T: 'modified' };
+
+// Git already colours real file paths, by what is uncommitted. Rows use an
+// address of their own, so that only the change since staging decides.
+const ROW = 'line-notes-row';
+
 class ChangesView {
   constructor(rootFor) {
     this.rootFor = rootFor;
@@ -15,6 +22,10 @@ class ChangesView {
     this.onDidChangeTreeData = this.changed.event;
     this.tree = undefined;
     this.view = vscode.window.createTreeView('lineNotes.changes', { treeDataProvider: this, showCollapseAll: true });
+    this.colours = vscode.window.registerFileDecorationProvider({
+      provideFileDecoration: ({ scheme, query }) =>
+        scheme === ROW ? { badge: query, color: new vscode.ThemeColor(`gitDecoration.${COLOURS[query]}ResourceForeground`), tooltip: STATUS[query] || 'modified' } : undefined,
+    });
     this.view.onDidChangeVisibility(({ visible }) => visible && !this.tree && this.refresh());
   }
 
@@ -64,14 +75,13 @@ class ChangesView {
     if (folder) {
       const item = new vscode.TreeItem(folder.name, vscode.TreeItemCollapsibleState.Expanded);
       item.id = `folder:${at}`;
-      item.resourceUri = vscode.Uri.file(path.join(this.root, at));
       item.iconPath = vscode.ThemeIcon.Folder;
       return item;
     }
     const item = new vscode.TreeItem(path.basename(entry.file));
     item.id = `file:${entry.file}`;
-    item.resourceUri = vscode.Uri.file(path.join(this.root, entry.file));
-    item.description = STATUS[entry.status] ?? '';
+    item.resourceUri = vscode.Uri.file(path.join(this.root, entry.file)).with({ scheme: ROW, query: entry.status });
+    item.tooltip = entry.before && entry.before !== entry.file ? `${entry.file}\nwas ${entry.before}` : entry.file;
     item.contextValue = entry.status === 'D' ? 'deleted' : 'file';
     const [before, after] = this.sides(entry);
     item.command = { command: 'vscode.diff', title: 'Open Changes', arguments: [before, after, `${path.basename(entry.file)} (since ${this.view.title.replace('Changed since ', '')})`, { preview: true }] };
@@ -98,6 +108,7 @@ class ChangesView {
 
   dispose() {
     this.view.dispose();
+    this.colours.dispose();
     this.changed.dispose();
   }
 }

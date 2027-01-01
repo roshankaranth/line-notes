@@ -6,7 +6,7 @@ A small VS Code extension for reviewing code with Claude Code.
   diff. Say "read my notes" to Claude, and the answer appears in the same
   thread. It stays until you press **Resolve**.
 - **Changed since staging.** A list in Source Control of everything the pull
-  request would show, committed or not. Click a file for its full diff, or open
+  request would show, committed or not, in git's colours. Click a file for its full diff, or open
   them all together.
 
 Notes are saved in `~/.claude/line-notes`, outside the repository, so they can't
@@ -33,4 +33,7 @@ npm run package          # builds line-notes.vsix
 code --install-extension line-notes.vsix --force
 ```
 
-Then run **Developer: Reload Window** in VS Code. It never updates by itself.
+Run `test:vscode` on its own and leave the keyboard alone: it types into a window, so
+anything else competing for the Mac can make it fail.
+
+After installing, run **Developer: Reload Window** in VS Code. It never updates by itself.

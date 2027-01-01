@@ -2,7 +2,7 @@
   "name": "line-notes",
   "displayName": "Line Notes",
   "description": "Private notes on code lines and diffs, answered by Claude Code. Everything stays on this Mac.",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "publisher": "roshankaranth",
   "private": true,
   "license": "UNLICENSED",
